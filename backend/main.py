@@ -1,6 +1,7 @@
 
 from fastapi import FastAPI
 from pydantic import BaseModel
+from backend.foundry_client import generate_response
 
 # 1. Create FastAPI application
 app = FastAPI(
@@ -36,16 +37,7 @@ def health_check():
 @app.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest):
 
-    user_message = request.message
-
-    # Temporary response.
-    # Later this will invoke our MAF agent.
-
-    answer = (
-        f"I received your IT support request: "
-        f"{user_message}. "
-        f"Our AI Service Desk will investigate."
-    )
+    answer = generate_response(request.message)
 
     return ChatResponse(
         response=answer,
