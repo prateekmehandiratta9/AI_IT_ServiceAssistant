@@ -1,6 +1,5 @@
 
 import os
-
 from dotenv import load_dotenv
 from azure.identity import AzureCliCredential
 from azure.ai.projects import AIProjectClient

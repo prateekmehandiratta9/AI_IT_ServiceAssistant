@@ -1,45 +1,42 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from backend.foundry_client import generate_response
+from agents.it_support_agent import get_it_support_response
 
-# 1. Create FastAPI application
 app = FastAPI(
     title="AI IT Service Desk API",
     description="Backend API for IT Service Desk Assistant",
     version="1.0.0"
 )
 
-
-# 2. Define the incoming request structure
 class ChatRequest(BaseModel):
     message: str
     user_id: str = "employee001"
 
-
-# 3. Define the outgoing response structure
 class ChatResponse(BaseModel):
     response: str
     status: str
 
-
-# 4. Health check endpoint
 @app.get("/health")
 def health_check():
-
     return {
         "status": "healthy",
         "application": "AI IT Service Desk"
     }
 
-
-# 5. Chat endpoint
 @app.post("/chat", response_model=ChatResponse)
-def chat(request: ChatRequest):
+async def chat(request: ChatRequest):
 
-    answer = generate_response(request.message)
+    try:
+        answer = await get_it_support_response(request.message)
 
-    return ChatResponse(
-        response=answer,
-        status="success"
-    )
+        return ChatResponse(
+            response=answer,
+            status="success"
+        )
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Agent execution failed: {str(e)}"
+        )
